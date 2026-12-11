@@ -22,7 +22,14 @@ fi
 # 2. 编译 Swift Release 二进制
 echo "📦 正在编译 Swift 原生 Release 二进制..."
 cd "${APP_DIR}"
-swift build -c release
+# 显式传入当前 macOS SDK 版本，避免 swiftbuild 将 LC_BUILD_VERSION.sdk 写入 13.0 而进入旧版兼容模式
+SDK_VERSION="$(xcrun --show-sdk-version --sdk macosx 2>/dev/null || true)"
+if [ -n "${SDK_VERSION}" ]; then
+    swift build -c release \
+        -Xlinker -platform_version -Xlinker macos -Xlinker 13.0 -Xlinker "${SDK_VERSION}"
+else
+    swift build -c release
+fi
 
 # 3. 清理旧 App 目录
 echo "🧹 清理旧应用包..."
